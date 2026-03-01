@@ -12,7 +12,6 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
-
     const token = authHeader.split(' ')[1];
     verifyToken(token);
 

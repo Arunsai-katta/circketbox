@@ -14,12 +14,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { Loader2, CalendarIcon, Clock, Users, ArrowLeft, CheckCircle } from 'lucide-react';
+
+import { Loader2, Users, ArrowLeft, CheckCircle } from 'lucide-react';
 import { format } from 'date-fns';
 
 interface Turf {
@@ -311,8 +307,8 @@ export default function AdminBookPage() {
                       key={turf._id}
                       onClick={() => setSelectedTurf(turf._id)}
                       className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${selectedTurf === turf._id
-                          ? 'border-[#B9FF2C] bg-[#B9FF2C]/10'
-                          : 'border-[#1a2342] hover:border-[#B9FF2C]/50'
+                        ? 'border-[#B9FF2C] bg-[#B9FF2C]/10'
+                        : 'border-[#1a2342] hover:border-[#B9FF2C]/50'
                         }`}
                     >
                       <h4 className="font-bold text-[#F4F6FF]">{turf.name}</h4>
@@ -330,31 +326,20 @@ export default function AdminBookPage() {
               <CardContent className="p-6">
                 <h3 className="text-lg font-bold text-[#F4F6FF] mb-4">
                   Select Date
+                  {date && (
+                    <span className="text-[#B9FF2C] text-sm font-normal ml-2">
+                      — {format(date, 'PPP')}
+                    </span>
+                  )}
                 </h3>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="w-full sm:w-auto justify-start text-left font-normal bg-[#070B1C] border-[#1a2342] text-[#F4F6FF]"
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {date ? format(date, 'PPP') : 'Pick a date'}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 bg-[#0B1231] border-[#1a2342]">
-                    <Calendar
-                      mode="single"
-                      selected={date}
-                      onSelect={setDate}
-                      disabled={(date) => {
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-                        return date < today;
-                      }}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
+                <div className="flex justify-center">
+                  <Calendar
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    className="rounded-xl border border-[#1a2342]"
+                  />
+                </div>
               </CardContent>
             </Card>
 
@@ -379,10 +364,10 @@ export default function AdminBookPage() {
                           }
                           disabled={!slot.available}
                           className={`p-3 rounded-lg text-sm font-medium transition-all ${selectedSlots.includes(slot.hour)
-                              ? 'bg-[#B9FF2C] text-[#070B1C]'
-                              : slot.available
-                                ? 'bg-[#070B1C] border border-[#1a2342] text-[#F4F6FF] hover:border-[#B9FF2C]/50'
-                                : 'bg-[#1a2342]/50 text-[#6b7280] cursor-not-allowed'
+                            ? 'bg-[#B9FF2C] text-[#070B1C]'
+                            : slot.available
+                              ? 'bg-[#070B1C] border border-[#1a2342] text-[#F4F6FF] hover:border-[#B9FF2C]/50'
+                              : 'bg-[#1a2342]/50 text-[#6b7280] cursor-not-allowed'
                             }`}
                         >
                           {slot.time}

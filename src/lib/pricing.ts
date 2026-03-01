@@ -88,7 +88,14 @@ export const generateTimeSlots = (dateString: string): Array<{
   const pricing = getPricingConfig();
   const weekend = isWeekend(dateString);
 
-  for (let hour = 6; hour < 24; hour++) {
+  // Check if the date is today — past hours should be unavailable
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const isToday = dateString === todayStr;
+  const currentHour = now.getHours();
+
+  // Generate all 24 hours in order (00:00 → 23:00)
+  for (let hour = 0; hour < 24; hour++) {
     const dayTime = isDayTime(hour);
     const pricingInfo = weekend
       ? dayTime
@@ -98,26 +105,16 @@ export const generateTimeSlots = (dateString: string): Array<{
         ? pricing.weekday.day
         : pricing.weekday.night;
 
+    // Mark slot unavailable if it's today and the hour has already passed
+    const isPastSlot = isToday && hour <= currentHour;
+
     slots.push({
-      time: `${hour.toString().padStart(2, '0')}:00`,
+      time: `${hour.toString().padStart(2, '0')}:00 – ${(hour + 1).toString().padStart(2, '0')}:00`,
       hour,
-      available: true,
+      available: !isPastSlot,
       price: pricingInfo.price,
       advance: pricingInfo.advance,
       isDayTime: dayTime,
-    });
-  }
-
-  // Add early morning slots (midnight to 6 AM)
-  for (let hour = 0; hour < 6; hour++) {
-    const pricingInfo = weekend ? pricing.weekend.night : pricing.weekday.night;
-    slots.push({
-      time: `${hour.toString().padStart(2, '0')}:00`,
-      hour,
-      available: true,
-      price: pricingInfo.price,
-      advance: pricingInfo.advance,
-      isDayTime: false,
     });
   }
 
